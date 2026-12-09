@@ -10,8 +10,13 @@ jobs:
   test-and-coverage:
     name: Run Tests & Coverage
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
     env:
-      MONGO_URI: ${{ secrets.MONGO_URI }}
+      MONGO_URI: mongodb://localhost:27017/solarSystem
 
     steps:
       - name: Checkout repository
@@ -25,12 +30,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Debug MONGO_URI format (safe)
-        run: |
-          echo "Length: ${#MONGO_URI}"
-          echo "Starts with mongodb+srv:// : $([[ "$MONGO_URI" == mongodb+srv://* ]] && echo YES || echo NO)"
-          echo "Contains '<' or '>': $([[ "$MONGO_URI" == *"<"* || "$MONGO_URI" == *">"* ]] && echo YES || echo NO)"
 
       - name: Run unit tests
         run: npm test
