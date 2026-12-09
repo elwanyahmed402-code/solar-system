@@ -1,4 +1,4 @@
-name: Solar System CI/CD
+﻿name: Solar System CI/CD
 
 on:
   push:
@@ -25,6 +25,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Debug MONGO_URI format (safe)
+        run: |
+          echo "Length: ${#MONGO_URI}"
+          echo "Starts with mongodb+srv:// : $([[ "$MONGO_URI" == mongodb+srv://* ]] && echo YES || echo NO)"
+          echo "Contains '<' or '>': $([[ "$MONGO_URI" == *"<"* || "$MONGO_URI" == *">"* ]] && echo YES || echo NO)"
 
       - name: Run unit tests
         run: npm test
