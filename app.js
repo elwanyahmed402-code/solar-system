@@ -7,6 +7,7 @@ const app = express();
 const cors = require('cors');
 
 app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, '/')));
 app.use(cors());
 
@@ -45,11 +46,16 @@ var dataSchema = new Schema({
 var planetModel = mongoose.model('planets', dataSchema);
 
 app.post('/planet', function(req, res) {
+    const rawId = (req.body && req.body.id !== undefined) ? req.body.id : req.body;
+    const planetId = Number(rawId);
+
     if (mongoose.connection.readyState !== 1) {
-        return res.send(fallbackPlanets[req.body.id] || { id: req.body.id, name: "Unknown" });
+        const planet = fallbackPlanets[planetId] || fallbackPlanets[1];
+        return res.status(200).json(planet);
     }
+
     planetModel.findOne({
-        id: req.body.id
+        id: planetId
     }, function(err, planetData) {
         if (err) {
             console.log("Error fetching planet data:", err);
