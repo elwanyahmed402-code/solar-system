@@ -57,3 +57,20 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/elwany-nodejs-img:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/elwany-nodejs-img:${{ github.sha }}
+
+  deploy-to-k3s:
+    name: Deploy to k3s
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to EC2 k3s cluster
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            kubectl rollout restart deployment/solar-system
+            kubectl rollout status deployment/solar-system --timeout=120s
+            kubectl get pods -o wide
